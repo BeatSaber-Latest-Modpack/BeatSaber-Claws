@@ -1,11 +1,14 @@
 ﻿using System;
 using UnityEngine;
+using Zenject;
 
 namespace Claws.Modifiers
 {
     internal class ClawTrail : MonoBehaviour
     {
         SaberTrailRenderer _trailRendererPrefab;
+        DiContainer _container;
+        TimeHelper _timeHelper;
 
         SaberTrailRenderer _middleClawRenderer, _leftClawRenderer, _rightClawRenderer;
 
@@ -27,10 +30,16 @@ namespace Claws.Modifiers
         const float TrailXOffset = 0.025f;
         static float TrailLength => Preferences.Length * 0.75f;
 
-        public void RegisterPrefab(SaberTrailRenderer prefab)
+        public void RegisterPrefab(SaberTrailRenderer prefab, DiContainer container, TimeHelper timeHelper)
         {
             _trailRendererPrefab = prefab;
+            _container = container;
+            _timeHelper = timeHelper;
         }
+
+        // Since 1.47.0 SaberTrailRenderer has an injected TimeHelper, so it must be instantiated through Zenject.
+        SaberTrailRenderer CreateRenderer(Vector3 position) =>
+            _container.InstantiatePrefabForComponent<SaberTrailRenderer>(_trailRendererPrefab, position, Quaternion.identity, null);
 
         public void Setup(Color color, IBladeMovementData movementData)
         {
@@ -41,17 +50,17 @@ namespace Claws.Modifiers
         public void Init()
         {
             if (!_middleClawRenderer)
-                _middleClawRenderer = Instantiate(_trailRendererPrefab, new Vector3(0, TrailYOffset), Quaternion.identity);
+                _middleClawRenderer = CreateRenderer(new Vector3(0, TrailYOffset));
             if (!_leftClawRenderer)
-                _leftClawRenderer = Instantiate(_trailRendererPrefab, new Vector3(-TrailXOffset, TrailYOffset), Quaternion.identity);
+                _leftClawRenderer = CreateRenderer(new Vector3(-TrailXOffset, TrailYOffset));
             if (!_rightClawRenderer)
-                _rightClawRenderer = Instantiate(_trailRendererPrefab, new Vector3(TrailXOffset, TrailYOffset), Quaternion.identity);
+                _rightClawRenderer = CreateRenderer(new Vector3(TrailXOffset, TrailYOffset));
 
             _sampleStep = 1f / _samplingFrequency;
             var lastAddedData = _movementData.lastAddedData;
             var bottomPos = lastAddedData.bottomPos;
             var topPos = lastAddedData.topPos;
-            _lastTrailElementTime = lastAddedData.time;
+            _lastTrailElementTime = _timeHelper.Time;
             _trailElementCollection = new TrailElementCollection(Mathf.CeilToInt(_samplingFrequency * _trailDuration) + 3, bottomPos, CalcNewTopPos(bottomPos, topPos), _lastTrailElementTime);
             var trailWidth = GetTrailWidth(lastAddedData);
             _whiteSectionMaxDuration = Math.Min(_whiteSectionMaxDuration, _trailDuration);
@@ -156,7 +165,7 @@ namespace Claws.Modifiers
             var lastAddedData = _movementData.lastAddedData;
             var bottomPos = lastAddedData.bottomPos;
             var topPos = lastAddedData.topPos;
-            _lastTrailElementTime = lastAddedData.time;
+            _lastTrailElementTime = _timeHelper.Time;
             _trailElementCollection.InitSnapshots(bottomPos, CalcNewTopPos(bottomPos, topPos), _lastTrailElementTime);
         }
 
