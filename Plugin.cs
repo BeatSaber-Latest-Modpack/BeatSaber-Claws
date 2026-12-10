@@ -10,6 +10,7 @@ using IPALogger = IPA.Logging.Logger;
 [assembly: AssemblyTitle("Claws")]
 [assembly: AssemblyVersion("1.12.1.0")]
 [assembly: AssemblyFileVersion("1.12.1.0")]
+[assembly: AssemblyInformationalVersion("1.12.1+modpack.1")]
 [assembly: AssemblyCopyright("MIT License - Copyright © 2024 Steffan Donal")]
 
 [assembly: Guid("a563479b-6b8d-41f0-9a23-cdc396dd9cf0")]
