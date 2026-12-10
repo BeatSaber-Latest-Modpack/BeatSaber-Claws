@@ -1,4 +1,5 @@
-﻿using SiraUtil.Interfaces;
+﻿using System;
+using SiraUtil.Interfaces;
 using UnityEngine;
 using Zenject;
 using Logger = IPA.Logging.Logger;
@@ -15,6 +16,19 @@ namespace Claws.Modifiers
 
         internal static void LoadSaberAsset()
         {
+            // The bundle's root object carries a SaberDescriptor from CustomSaber.dll (shipped in Libs by the custom saber
+            // mods). That library is only loaded when something first uses it, usually after Claws initializes, so Unity
+            // logs "referenced script (SaberDescriptor) is missing". Load it first when it's installed; Claws itself
+            // never uses the descriptor, so a missing library is fine.
+            try
+            {
+                Type.GetType("SaberDescriptor, CustomSaber", false);
+            }
+            catch (Exception)
+            {
+                // Library not installed, or failed to load: only the warning remains
+            }
+
             GameObject sabers;
 
             using (var stream = Plugin.Assembly.GetManifestResourceStream(Plugin.ClawsSaberResourceName))
