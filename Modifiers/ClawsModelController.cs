@@ -1,4 +1,5 @@
-﻿using SiraUtil.Interfaces;
+﻿using System;
+using SiraUtil.Interfaces;
 using UnityEngine;
 using Zenject;
 using Logger = IPA.Logging.Logger;
@@ -15,6 +16,15 @@ namespace Claws.Modifiers
 
         internal static void LoadSaberAsset()
         {
+            try
+            {
+                Type.GetType("SaberDescriptor, CustomSaber", false);
+            }
+            catch (Exception)
+            {
+                // Library not installed, or failed to load: only the warning remains
+            }
+
             GameObject sabers;
 
             using (var stream = Plugin.Assembly.GetManifestResourceStream(Plugin.ClawsSaberResourceName))
