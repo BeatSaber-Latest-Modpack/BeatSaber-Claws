@@ -67,7 +67,10 @@ namespace Claws.Modifiers
             var saberTrail = this.GetPrivateField<SaberTrail>(typeof(SaberModelController), "_saberTrail");
 
             _trail = _saberContainer.AddComponent<ClawTrail>();
-            _trail.RegisterPrefab(saberTrail.GetPrivateField<SaberTrailRenderer>("_trailRendererPrefab"));
+            _trail.RegisterPrefab(
+                saberTrail.GetPrivateField<SaberTrailRenderer>("_trailRendererPrefab"),
+                saberTrail.GetPrivateField<DiContainer>("_container"),
+                saberTrail.GetPrivateField<TimeHelper>("_timeHelper"));
 
             Color = _colorManager.ColorForSaberType(_saber.saberType);
 
